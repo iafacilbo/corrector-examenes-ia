@@ -1,0 +1,43 @@
+# P1 no tiene respuesta_modelo, P2 no tiene penalizaciones ni enunciado,
+# P2 usa una categoría fuera del enum y repite el id de P1.
+# P2 queda además con 3 niveles a propósito: sin una categoría válida no se sabe
+# cuántos niveles corresponden, así que el validador NO debe reclamar la cantidad.
+examen: rota-campos-faltantes
+puntaje_maximo: 60
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Definí qué es una célula procariota."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Señala la ausencia de núcleo definido y ubica el material genético en el citoplasma."
+      - nombre: casi_logrado
+        puntos: 22
+        descriptor: "Señala la ausencia de núcleo definido y nombra el material genético sin ubicarlo."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Señala la ausencia de núcleo sin decir dónde queda el material genético."
+      - nombre: incipiente
+        puntos: 7
+        descriptor: "Nombra la bacteria como ejemplo sin decir qué le falta a la célula."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No menciona el núcleo ni el material genético de la célula."
+    penalizaciones: []
+
+  - id: P1
+    categoria: opinion
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Nombra la pared celular como estructura ausente en la célula animal."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Nombra una diferencia entre ambas células sin precisar cuál falta."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No nombra ninguna estructura que distinga las dos células."
+    respuesta_modelo: "La célula vegetal tiene pared celular y cloroplastos; la animal no."

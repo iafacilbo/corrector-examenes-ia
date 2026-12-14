@@ -1,0 +1,47 @@
+# P1 tiene 4 niveles —una de desarrollo exige 5— y dos se llaman igual.
+# P2 tiene los 5 niveles pero su nivel más alto vale 15 pts y la pregunta vale 30.
+examen: rota-niveles
+puntaje_maximo: 60
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Explicá cómo se transmite un carácter recesivo."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Explica que el carácter aparece cuando el individuo hereda el alelo recesivo de ambos progenitores."
+      - nombre: parcial
+        puntos: 20
+        descriptor: "Nombra los alelos recesivos sin exigir que provengan de ambos progenitores."
+      - nombre: parcial
+        puntos: 10
+        descriptor: "Nombra la herencia sin distinguir alelos dominantes de recesivos."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No menciona alelos ni la herencia desde los progenitores."
+    penalizaciones: []
+    respuesta_modelo: "Un carácter recesivo se manifiesta sólo si el individuo recibe el alelo recesivo de los dos progenitores."
+
+  - id: P2
+    categoria: razonamiento_critico
+    enunciado: "Dos padres sin la enfermedad tienen un hijo enfermo. ¿Qué indica eso sobre el carácter?"
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 15
+        descriptor: "Concluye que el carácter es recesivo y que ambos padres son portadores."
+      - nombre: casi_logrado
+        puntos: 12
+        descriptor: "Concluye que el carácter es recesivo y nombra a un solo padre como portador."
+      - nombre: parcial
+        puntos: 10
+        descriptor: "Concluye que el carácter es recesivo sin nombrar a los padres como portadores."
+      - nombre: incipiente
+        puntos: 5
+        descriptor: "Nombra la herencia genética sin decidir si el carácter es recesivo o dominante."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Concluye que el carácter es dominante o no formula ninguna conclusión."
+    penalizaciones: []
+    respuesta_modelo: "El carácter es recesivo: los dos padres son portadores heterocigotos y cada uno aportó su alelo recesivo."

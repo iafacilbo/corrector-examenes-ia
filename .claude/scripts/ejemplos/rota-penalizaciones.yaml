@@ -1,0 +1,54 @@
+# P1 tiene una penalización sin puntaje numérico: no se sabe cuánto resta.
+# P2 tiene penalizaciones que suman más que el puntaje de la pregunta → aviso.
+examen: rota-penalizaciones
+puntaje_maximo: 60
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Describí las tres leyes de Newton."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Enuncia las tres leyes y da un ejemplo concreto de cada una."
+      - nombre: casi_logrado
+        puntos: 22
+        descriptor: "Enuncia las tres leyes y da un ejemplo de una sola de ellas."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Enuncia dos de las tres leyes o las enuncia sin ningún ejemplo."
+      - nombre: incipiente
+        puntos: 7
+        descriptor: "Nombra a Newton o el título de una ley sin enunciar su contenido."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Enuncia una sola ley o ninguna de las tres."
+    penalizaciones:
+      - "Errores de ortografía"
+      - "Confunde masa con peso: -3"
+    respuesta_modelo: "Inercia, F = m·a y acción-reacción, cada una con su ejemplo."
+
+  - id: P2
+    categoria: razonamiento_matematico
+    enunciado: "Un cuerpo de 4 kg se mueve a velocidad constante. Calculá la fuerza neta y justificá el resultado."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Aplica F = m·a con aceleración cero, obtiene 0 N y justifica que las fuerzas se cancelan."
+      - nombre: casi_logrado
+        puntos: 22
+        descriptor: "Aplica F = m·a con aceleración cero y obtiene 0 N sin justificar el planteo."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Dice que la fuerza neta es cero sin plantear la fórmula ni usar la masa."
+      - nombre: incipiente
+        puntos: 7
+        descriptor: "Escribe la fórmula F = m·a pero reemplaza mal los datos del enunciado."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Afirma que hace falta una fuerza para sostener la velocidad constante."
+    penalizaciones:
+      - "Sostiene que sin fuerza el cuerpo se frena solo: -20"
+      - "Confunde velocidad con aceleración: -15"
+    respuesta_modelo: "A velocidad constante la aceleración es 0, así que F = 4 kg · 0 m/s² = 0 N; pueden actuar varias fuerzas siempre que se cancelen entre sí."

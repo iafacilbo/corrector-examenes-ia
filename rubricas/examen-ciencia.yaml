@@ -1,0 +1,25 @@
+examen: examen-ciencia
+puntaje_maximo: 100
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Define qué es la ciencia"
+    puntaje_maximo: 100
+    niveles:
+      - nombre: logrado
+        puntos: 100
+        descriptor: "Responde exhaustivamente articulando los conceptos clave del modelo: Define qué es la ciencia"
+      - nombre: casi_logrado
+        puntos: 80
+        descriptor: "Aborda los conceptos principales de la respuesta modelo pero con menor nivel de desarrollo analítico o ejemplos esquemáticos."
+      - nombre: parcial
+        puntos: 50
+        descriptor: "Menciona nociones generales de la consigna de forma parcial pero omite fundamentos clave o distorsiona la argumentación central."
+      - nombre: incipiente
+        puntos: 25
+        descriptor: "Menciona términos aislados del tema sin articular una respuesta coherente ni conceptualizar la consigna solicitada."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No responde la consigna, presenta afirmaciones contrarias a la pauta modelo o deja el espacio en blanco."
+    penalizaciones: []
+    respuesta_modelo: "Define qué es la ciencia"

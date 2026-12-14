@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrector de Exámenes IA — Suite Docente Universal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .drag-over { border-color: #4f46e5 !important; background-color: #eef2ff !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md">
+          <i data-lucide="check-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">Corrector de Exámenes IA</h1>
+          <p class="text-xs text-slate-500 font-medium">Asistente Docente: <code class="text-indigo-700 bg-indigo-50 px-1 py-0.5 rounded font-mono">/generar-rubrica</code> & <code class="text-blue-700 bg-blue-50 px-1 py-0.5 rounded font-mono">corregir-tanda</code></p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+          <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+          Validador Determinista Activo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- Stepper Navigation -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between max-w-3xl mx-auto">
+        
+        <!-- Step 1 Indicator -->
+        <button id="step-btn-1" onclick="setStep(1)" class="flex items-center space-x-3 focus:outline-none group">
+          <div id="step-num-1" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-indigo-600 text-white shadow-md transition-all">1</div>
+          <div class="text-left">
+            <p class="text-xs font-semibold uppercase text-indigo-600 tracking-wider">Paso 1</p>
+            <p class="text-sm font-bold text-slate-800">Crear / Validar Rúbrica</p>
+          </div>
+        </button>
+
+        <div class="flex-1 h-0.5 mx-4 bg-slate-200" id="step-line-1"></div>
+
+        <!-- Step 2 Indicator -->
+        <button id="step-btn-2" onclick="setStep(2)" class="flex items-center space-x-3 focus:outline-none group">
+          <div id="step-num-2" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-200 text-slate-600 transition-all">2</div>
+          <div class="text-left">
+            <p class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Paso 2</p>
+            <p class="text-sm font-bold text-slate-500">Cargar Exámenes (PDF)</p>
+          </div>
+        </button>
+
+        <div class="flex-1 h-0.5 mx-4 bg-slate-200" id="step-line-2"></div>
+
+        <!-- Step 3 Indicator -->
+        <button id="step-btn-3" onclick="setStep(3)" class="flex items-center space-x-3 focus:outline-none group">
+          <div id="step-num-3" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-200 text-slate-600 transition-all">3</div>
+          <div class="text-left">
+            <p class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Paso 3</p>
+            <p class="text-sm font-bold text-slate-500">Auditoría & Calificaciones</p>
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ==================== STEP 1: RÚBRICA INTERACTIVA ==================== -->
+    <section id="step-section-1" class="space-y-6">
+
+      <!-- SUB-VISTA A: CARGAR PAUTA / EXAMEN MODELO -->
+      <div id="rubrica-subvista-carga" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">1. Cargar Examen con Respuestas Ideales</h2>
+            <p class="text-sm text-slate-500 mt-1">Sube tu examen resuelto (PDF, Word o Markdown) o escribe las preguntas con tu respuesta modelo.</p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <select id="rubrica-select-existente" onchange="cargarRubricaExistenteDirecta()" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="">Rúbricas guardadas...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nombre de la Asignatura / Examen</label>
+            <input type="text" id="pauta-nombre-examen" value="examen-parcial-historia" placeholder="ej. examen-parcial-historia" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Puntaje Total del Examen</label>
+            <input type="number" id="pauta-puntaje-total" value="100" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div class="flex items-end">
+            <button onclick="document.getElementById('file-pauta').click()" class="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-xl text-sm flex items-center justify-center space-x-2 transition">
+              <i data-lucide="file-up" class="w-4 h-4 text-slate-600"></i>
+              <span>Cargar Archivo (PDF/Word/MD)</span>
+            </button>
+            <input type="file" id="file-pauta" accept=".pdf,.doc,.docx,.md,.txt,.yaml" class="hidden" onchange="handlePautaFile(this.files[0])">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+            <span>Enunciados de Preguntas y Respuestas Ideales del Docente:</span>
+            <span class="text-[11px] text-slate-400 font-normal">Puedes pegar directamente tu texto aquí</span>
+          </label>
+          <textarea id="pauta-texto-input" rows="8" placeholder="Pregunta 1: Explique en qué consiste el ciclo del agua...
+Respuesta ideal: El ciclo hidrológico comprende evaporación, condensación y precipitación...
+
+Pregunta 2: ¿El agua hierve a 100°C a nivel del mar? (V/F)
+Respuesta ideal: Verdadero" class="w-full p-3.5 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <p class="text-xs text-slate-500">El motor generará una propuesta con escalas de 5 niveles observables para cada pregunta.</p>
+          <button onclick="generarPropuestaRubrica()" id="btn-generar-propuesta" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center space-x-2 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Generar Propuesta de Rúbrica</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA B: EDITOR VISUAL INTERACTIVO Y VALIDADOR -->
+      <div id="rubrica-subvista-editor" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6 hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center space-x-3">
+              <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-lg uppercase">Editor de Rúbrica</span>
+              <h2 class="text-xl font-bold text-slate-900" id="editor-titulo-display">Examen</h2>
+            </div>
+            <p class="text-sm text-slate-500 mt-1">Revisa y edita los enunciados, categorías, ponderaciones y descriptores de nivel.</p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <span id="badge-suma-total" class="px-3 py-1.5 bg-slate-100 text-slate-800 text-xs font-bold rounded-xl border border-slate-200">
+              Suma: 0 / 100 pts
+            </span>
+            <button onclick="volverACargaPauta()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-xl border border-slate-300">
+              Cambiar Pauta
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Questions List in Editor -->
+        <div id="editor-preguntas-container" class="space-y-6">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Add Question Button -->
+        <div class="flex justify-center pt-2">
+          <button onclick="agregarPreguntaManual()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl border border-slate-300 flex items-center space-x-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Agregar Otra Pregunta</span>
+          </button>
+        </div>
+
+        <!-- PANEL DE VALIDACIÓN EN VIVO -->
+        <div id="panel-diagnostico-validacion" class="p-5 rounded-2xl border transition-all hidden">
+          <!-- Filled by validation output -->
+        </div>
+
+        <!-- Sticky Bottom Actions -->
+        <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button onclick="ejecutarValidacionBorrador()" id="btn-validar-borrador" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center justify-center space-x-2 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Validar Rúbrica (Revisar Criterios)</span>
+          </button>
+
+          <button onclick="aprobarYContinuar()" id="btn-aprobar-rubrica" disabled class="w-full sm:w-auto bg-slate-300 text-slate-500 font-bold px-6 py-2.5 rounded-xl text-sm flex items-center justify-center space-x-2 cursor-not-allowed transition">
+            <span>Aprobar Rúbrica y Continuar a Exámenes</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== STEP 2: EXÁMENES (PDF) ==================== -->
+    <section id="step-section-2" class="space-y-6 hidden">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">2. Cargar Exámenes Escaneados (PDF)</h2>
+            <p class="text-sm text-slate-500 mt-1">Sube el PDF con los exámenes escaneados de tu curso.</p>
+          </div>
+          <div id="pdf-status-tag" class="hidden">
+            <span class="px-3 py-1.5 bg-blue-100 text-blue-800 text-xs font-semibold rounded-xl flex items-center space-x-1.5">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span id="pdf-nombre-tag">Examen.pdf</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Drag & Drop PDF Box -->
+        <div id="dropzone-pdf" class="mt-6 border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-8 text-center transition cursor-pointer bg-slate-50/50">
+          <input type="file" id="file-pdf" accept=".pdf" class="hidden" onchange="handlePdfFile(this.files[0])">
+          <div class="flex flex-col items-center justify-center space-y-3" onclick="document.getElementById('file-pdf').click()">
+            <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <p class="text-base font-semibold text-slate-800">Arrastra aquí el <span class="text-indigo-600 font-bold">PDF de Exámenes</span> escaneados</p>
+              <p class="text-xs text-slate-500 mt-1">El motor detectará automáticamente a cada alumno y sus páginas</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manifiesto de Alumnos Table -->
+        <div id="manifiesto-container" class="mt-8">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                <i data-lucide="users" class="w-5 h-5 text-slate-700"></i>
+                <span>Estudiantes Detectados en el Documento</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Asociación de alumnos a páginas del examen.</p>
+            </div>
+            <button onclick="guardarManifiesto()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border border-slate-300 flex items-center space-x-1.5 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Guardar Manifiesto</span>
+            </button>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider font-semibold">
+                <tr>
+                  <th class="px-4 py-3 text-left">#</th>
+                  <th class="px-4 py-3 text-left">Estudiante (Identificador)</th>
+                  <th class="px-4 py-3 text-left">Páginas Asignadas</th>
+                  <th class="px-4 py-3 text-right">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="manifiesto-tbody" class="bg-white divide-y divide-slate-100 text-sm">
+                <!-- Rows loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Navigation Buttons -->
+        <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="setStep(1)" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-xl text-sm flex items-center space-x-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Volver a Rúbrica</span>
+          </button>
+          <button onclick="iniciarCorreccionPipeline()" id="btn-iniciar-correccion" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center space-x-2 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Ejecutar corregir-tanda</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: AUDITORÍA & NOTAS ==================== -->
+    <section id="step-section-3" class="space-y-6 hidden">
+      
+      <!-- Progress Bar Card -->
+      <div id="pipeline-progress-card" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <div class="w-2.5 h-2.5 bg-indigo-600 rounded-full animate-ping"></div>
+            <h3 class="text-sm font-bold text-slate-800" id="pipeline-status-text">Ejecutando pipeline determinista...</h3>
+          </div>
+          <span class="text-xs font-semibold text-indigo-600" id="pipeline-percent-text">100%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="pipeline-progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Resumen Métricas -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="metricas-grid">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Evaluados</p>
+          <p class="text-2xl font-bold text-slate-900 mt-1" id="m-total">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Promedio General</p>
+          <p class="text-2xl font-bold text-indigo-600 mt-1" id="m-promedio">0 / 100</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nota Máxima / Mínima</p>
+          <p class="text-2xl font-bold text-emerald-600 mt-1" id="m-maxmin">0 / 0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Aprobados / Reprobados</p>
+          <p class="text-2xl font-bold text-purple-600 mt-1" id="m-aprobados">0 / 0</p>
+        </div>
+      </div>
+
+      <!-- Tabla Principal de Calificaciones -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Planilla Oficial de Calificaciones</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Haz clic en cualquier fila para auditar las citas textuales literales del alumno.</p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button onclick="validarTodasLasNotas()" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Validar Todas (Marcar OK)</span>
+            </button>
+            <a href="/api/descargar/csv" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Descargar CSV</span>
+            </a>
+            <a href="/api/descargar/informes" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-sm transition">
+              <i data-lucide="archive" class="w-4 h-4"></i>
+              <span>Informes (ZIP)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50 text-slate-600 text-xs font-bold uppercase tracking-wider" id="notas-thead">
+              <!-- Dynamically rendered -->
+            </thead>
+            <tbody id="notas-tbody" class="bg-white divide-y divide-slate-100 text-sm">
+              <!-- Rows loaded dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Split-Screen de Auditoría Individual -->
+  <div id="modal-auditoria" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900" id="modal-alumno-nombre">Auditoría de Calificación</h3>
+          <p class="text-xs text-slate-500">Citas textuales literales justificadas por criterio de rúbrica</p>
+        </div>
+        <button onclick="cerrarModalAuditoria()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 text-slate-800" id="modal-contenido-body">
+        <!-- Loaded dynamically -->
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end space-x-3">
+        <button onclick="cerrarModalAuditoria()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    let currentStep = 1;
+    let rubricasGuardadas = [];
+    let rubricaBorrador = null; // El objeto de la rúbrica que se edita en pantalla
+    let rubricaValidadaOk = false;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      cargarRubricasGuardadas();
+      cargarManifiesto();
+      cargarResultados();
+      setupDragAndDrop();
+    });
+
+    function setStep(step) {
+      currentStep = step;
+      document.getElementById("step-section-1").classList.toggle("hidden", step !== 1);
+      document.getElementById("step-section-2").classList.toggle("hidden", step !== 2);
+      document.getElementById("step-section-3").classList.toggle("hidden", step !== 3);
+
+      for (let i = 1; i <= 3; i++) {
+        const numEl = document.getElementById(`step-num-${i}`);
+        if (i === step) {
+          numEl.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-indigo-600 text-white shadow-md transition-all";
+        } else if (i < step) {
+          numEl.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-emerald-600 text-white shadow-md transition-all";
+          numEl.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+        } else {
+          numEl.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-slate-200 text-slate-600 transition-all";
+          numEl.innerText = i;
+        }
+      }
+      lucide.createIcons();
+    }
+
+    async function cargarRubricasGuardadas() {
+      try {
+        const res = await fetch("/api/rubricas");
+        const data = await res.json();
+        rubricasGuardadas = data.rubricas || [];
+        const select = document.getElementById("rubrica-select-existente");
+        select.innerHTML = '<option value="">-- Cargar Rúbrica Guardada --</option>';
+        rubricasGuardadas.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r.archivo;
+          opt.innerText = r.archivo;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function cargarRubricaExistenteDirecta() {
+      const select = document.getElementById("rubrica-select-existente");
+      const found = rubricasGuardadas.find(r => r.archivo === select.value);
+      if (!found) return;
+
+      // Parsea el YAML existente a borrador y abre el editor
+      fetch("/api/rubrica/proponer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: found.archivo.replace('.yaml',''), puntaje_maximo: 100, texto_pauta: found.contenido })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          rubricaBorrador = data.propuesta;
+          abrirEditorBorrador();
+        }
+      });
+    }
+
+    function handlePautaFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64Data = e.target.result.split(',')[1];
+        const res = await fetch("/api/rubrica/proponer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombre: file.name.replace(/\.[^/.]+$/, ""),
+            puntaje_maximo: parseInt(document.getElementById("pauta-puntaje-total").value) || 100,
+            filename: file.name,
+            file_data: base64Data
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          rubricaBorrador = data.propuesta;
+          abrirEditorBorrador();
+        } else {
+          alert("Error leyendo archivo de pauta: " + data.error);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function generarPropuestaRubrica() {
+      const nombre = document.getElementById("pauta-nombre-examen").value.trim() || "examen-parcial";
+      const pts = parseInt(document.getElementById("pauta-puntaje-total").value) || 100;
+      const texto = document.getElementById("pauta-texto-input").value.trim();
+
+      if (!texto) {
+        alert("Por favor pega o carga el examen con las preguntas y respuestas ideales.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-generar-propuesta");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Generando propuesta...</span>`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch("/api/rubrica/proponer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre: nombre, puntaje_maximo: pts, texto_pauta: texto })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          rubricaBorrador = data.propuesta;
+          abrirEditorBorrador();
+        } else {
+          alert("Error generando propuesta: " + data.error);
+        }
+      } catch (e) {
+        alert("Error de conexión: " + e);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generar Propuesta de Rúbrica</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    function abrirEditorBorrador() {
+      document.getElementById("rubrica-subvista-carga").classList.add("hidden");
+      document.getElementById("rubrica-subvista-editor").classList.remove("hidden");
+      renderEditorPreguntas();
+    }
+
+    function volverACargaPauta() {
+      document.getElementById("rubrica-subvista-editor").classList.add("hidden");
+      document.getElementById("rubrica-subvista-carga").classList.remove("hidden");
+    }
+
+    function renderEditorPreguntas() {
+      if (!rubricaBorrador) return;
+      document.getElementById("editor-titulo-display").innerText = rubricaBorrador.examen;
+      actualizarBadgeSuma();
+
+      const container = document.getElementById("editor-preguntas-container");
+      container.innerHTML = "";
+
+      rubricaBorrador.preguntas.forEach((q, qIndex) => {
+        const qCard = document.createElement("div");
+        qCard.className = "bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4";
+        
+        let nivelesRows = "";
+        q.niveles.forEach((n, nIndex) => {
+          nivelesRows += `
+            <div class="bg-white p-3 rounded-xl border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+              <div class="md:col-span-3">
+                <span class="font-bold text-xs text-slate-800">${n.nombre}</span>
+                <div class="mt-1 flex items-center space-x-1">
+                  <input type="number" value="${n.puntos}" onchange="actualizarNivelPuntos(${qIndex}, ${nIndex}, this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded-lg text-xs font-mono font-bold focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                  <span class="text-[11px] text-slate-500 font-medium">pts</span>
+                </div>
+              </div>
+              <div class="md:col-span-9">
+                <textarea rows="2" onchange="actualizarNivelDescriptor(${qIndex}, ${nIndex}, this.value)" class="w-full p-2 border border-slate-300 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none leading-relaxed">${n.descriptor}</textarea>
+              </div>
+            </div>
+          `;
+        });
+
+        qCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-1 bg-indigo-600 text-white font-bold text-xs rounded-lg">${q.id}</span>
+              <select onchange="actualizarCategoria(${qIndex}, this.value)" class="bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-2.5 py-1 focus:outline-none">
+                <option value="desarrollo" ${q.categoria === 'desarrollo' ? 'selected' : ''}>Desarrollo (5 niveles)</option>
+                <option value="razonamiento_critico" ${q.categoria === 'razonamiento_critico' ? 'selected' : ''}>Razonamiento Crítico (5 niveles)</option>
+                <option value="razonamiento_matematico" ${q.categoria === 'razonamiento_matematico' ? 'selected' : ''}>Razonamiento Matemático (5 niveles)</option>
+                <option value="verdadero_falso" ${q.categoria === 'verdadero_falso' ? 'selected' : ''}>Verdadero / Falso (3 niveles)</option>
+              </select>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="flex items-center space-x-1.5">
+                <label class="text-xs font-bold text-slate-600 uppercase">Puntaje:</label>
+                <input type="number" value="${q.puntaje_maximo}" onchange="actualizarPreguntaPuntaje(${qIndex}, this.value)" class="w-16 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold font-mono focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                <span class="text-xs font-semibold text-slate-500">pts</span>
+              </div>
+              <button onclick="eliminarPregunta(${qIndex})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Enunciado de la Pregunta:</label>
+            <textarea rows="2" onchange="actualizarEnunciado(${qIndex}, this.value)" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:ring-1 focus:ring-indigo-500 focus:outline-none">${q.enunciado}</textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">Escala de Descriptores Observables:</label>
+            ${nivelesRows}
+          </div>
+        `;
+        container.appendChild(qCard);
+      });
+      lucide.createIcons();
+    }
+
+    function actualizarEnunciado(qIndex, val) {
+      rubricaBorrador.preguntas[qIndex].enunciado = val;
+      desactivarAprobacion();
+    }
+
+    function actualizarCategoria(qIndex, val) {
+      rubricaBorrador.preguntas[qIndex].categoria = val;
+      const pts = rubricaBorrador.preguntas[qIndex].puntaje_maximo;
+      
+      // Regenerar niveles acorde a la categoría
+      if (val === 'verdadero_falso') {
+        rubricaBorrador.preguntas[qIndex].niveles = [
+          { nombre: 'correcto', puntos: pts, descriptor: 'Marca la opción correcta (V o F).' },
+          { nombre: 'incorrecto', puntos: 0, descriptor: 'Marca la opción incorrecta.' },
+          { nombre: 'en_blanco', puntos: 0, descriptor: 'No marca ninguna de las dos opciones.' }
+        ];
+      } else {
+        rubricaBorrador.preguntas[qIndex].niveles = [
+          { nombre: 'logrado', puntos: pts, descriptor: 'Responde exhaustivamente articulando los conceptos y fundamentos de la consigna.' },
+          { nombre: 'casi_logrado', puntos: Math.round(pts * 0.8), descriptor: 'Aborda los conceptos principales de la consigna pero con menor nivel de desarrollo analítico.' },
+          { nombre: 'parcial', puntos: Math.round(pts * 0.5), descriptor: 'Menciona nociones generales de forma parcial pero omite fundamentos clave de la respuesta modelo.' },
+          { nombre: 'incipiente', puntos: Math.round(pts * 0.25), descriptor: 'Menciona términos aislados del tema sin articular una respuesta coherente con la consigna.' },
+          { nombre: 'no_logrado', puntos: 0, descriptor: 'No responde la consigna, presenta afirmaciones contrarias o deja el espacio en blanco.' }
+        ];
+      }
+      renderEditorPreguntas();
+      desactivarAprobacion();
+    }
+
+    function actualizarPreguntaPuntaje(qIndex, val) {
+      const p = parseInt(val) || 0;
+      rubricaBorrador.preguntas[qIndex].puntaje_maximo = p;
+      if (rubricaBorrador.preguntas[qIndex].niveles.length > 0) {
+        rubricaBorrador.preguntas[qIndex].niveles[0].puntos = p;
+      }
+      actualizarBadgeSuma();
+      desactivarAprobacion();
+    }
+
+    function actualizarNivelPuntos(qIndex, nIndex, val) {
+      rubricaBorrador.preguntas[qIndex].niveles[nIndex].puntos = parseInt(val) || 0;
+      desactivarAprobacion();
+    }
+
+    function actualizarNivelDescriptor(qIndex, nIndex, val) {
+      rubricaBorrador.preguntas[qIndex].niveles[nIndex].descriptor = val;
+      desactivarAprobacion();
+    }
+
+    function eliminarPregunta(qIndex) {
+      if (rubricaBorrador.preguntas.length <= 1) {
+        alert("El examen debe tener al menos una pregunta.");
+        return;
+      }
+      rubricaBorrador.preguntas.splice(qIndex, 1);
+      // Re-id
+      rubricaBorrador.preguntas.forEach((q, i) => q.id = `P${i+1}`);
+      renderEditorPreguntas();
+      desactivarAprobacion();
+    }
+
+    function agregarPreguntaManual() {
+      const newId = `P${rubricaBorrador.preguntas.length + 1}`;
+      rubricaBorrador.preguntas.push({
+        id: newId,
+        categoria: 'desarrollo',
+        enunciado: 'Nueva pregunta de desarrollo...',
+        puntaje_maximo: 25,
+        niveles: [
+          { nombre: 'logrado', puntos: 25, descriptor: 'Responde exhaustivamente articulando los conceptos y fundamentos de la consigna.' },
+          { nombre: 'casi_logrado', puntos: 20, descriptor: 'Aborda los conceptos principales de la consigna pero con menor nivel de desarrollo analítico.' },
+          { nombre: 'parcial', puntos: 13, descriptor: 'Menciona nociones generales de forma parcial pero omite fundamentos clave de la respuesta modelo.' },
+          { nombre: 'incipiente', puntos: 6, descriptor: 'Menciona términos aislados del tema sin articular una respuesta coherente con la consigna.' },
+          { nombre: 'no_logrado', puntos: 0, descriptor: 'No responde la consigna, presenta afirmaciones contrarias o deja el espacio en blanco.' }
+        ],
+        respuesta_modelo: 'Respuesta modelo.'
+      });
+      renderEditorPreguntas();
+      desactivarAprobacion();
+    }
+
+    function actualizarBadgeSuma() {
+      const sum = rubricaBorrador.preguntas.reduce((acc, q) => acc + (parseInt(q.puntaje_maximo) || 0), 0);
+      const total = rubricaBorrador.puntaje_maximo || 100;
+      const badge = document.getElementById("badge-suma-total");
+      badge.innerText = `Suma: ${sum} / ${total} pts`;
+      if (sum === total) {
+        badge.className = "px-3 py-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl border border-emerald-300";
+      } else {
+        badge.className = "px-3 py-1.5 bg-rose-100 text-rose-800 text-xs font-bold rounded-xl border border-rose-300";
+      }
+    }
+
+    function desactivarAprobacion() {
+      rubricaValidadaOk = false;
+      const btn = document.getElementById("btn-aprobar-rubrica");
+      btn.disabled = true;
+      btn.className = "w-full sm:w-auto bg-slate-300 text-slate-500 font-bold px-6 py-2.5 rounded-xl text-sm flex items-center justify-center space-x-2 cursor-not-allowed transition";
+    }
+
+    async function ejecutarValidacionBorrador() {
+      const panel = document.getElementById("panel-diagnostico-validacion");
+      panel.classList.remove("hidden");
+      panel.className = "p-5 rounded-2xl border bg-slate-50 border-slate-200";
+      panel.innerHTML = `<div class="flex items-center space-x-2 text-slate-700 text-xs font-bold"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Validando con scripts/validar-rubrica.py...</span></div>`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch("/api/rubrica/validar-borrador", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rubrica: rubricaBorrador })
+        });
+        const data = await res.json();
+
+        if (data.valida) {
+          rubricaValidadaOk = true;
+          panel.className = "p-5 rounded-2xl border bg-emerald-50 border-emerald-300";
+          panel.innerHTML = `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-emerald-900">Rúbrica Aprobada al 100% (0 errores)</h4>
+                <p class="text-xs text-emerald-800 mt-0.5">Cumple con todas las reglas deterministas: sumas matemáticas exactas, escalas completas y descriptores observables.</p>
+              </div>
+            </div>
+          `;
+          
+          // Habilitar botón de aprobación
+          const btnAprobar = document.getElementById("btn-aprobar-rubrica");
+          btnAprobar.disabled = false;
+          btnAprobar.className = "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center justify-center space-x-2 transition cursor-pointer";
+        } else {
+          rubricaValidadaOk = false;
+          panel.className = "p-5 rounded-2xl border bg-rose-50 border-rose-300 space-y-3";
+          
+          let obsHtml = (data.observaciones || []).map(o => `<li class="text-xs text-rose-900 font-medium">${o}</li>`).join("");
+          let sugHtml = (data.sugerencias || []).map(s => `<li class="text-xs text-slate-800">${s}</li>`).join("");
+
+          panel.innerHTML = `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-2 flex-1">
+                <div>
+                  <h4 class="text-sm font-bold text-rose-900">Observaciones detectadas en la Rúbrica:</h4>
+                  <ul class="list-disc list-inside mt-1 space-y-1">${obsHtml}</ul>
+                </div>
+                ${sugHtml ? `<div class="p-3 bg-white rounded-xl border border-rose-200/80">
+                  <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">💡 Sugerencias de corrección:</p>
+                  <ul class="list-disc list-inside mt-1 space-y-0.5">${sugHtml}</ul>
+                </div>` : ''}
+              </div>
+            </div>
+          `;
+        }
+      } catch (e) {
+        panel.innerHTML = `<p class="text-xs text-rose-600 font-bold">Error validando: ${e}</p>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function aprobarYContinuar() {
+      if (!rubricaValidadaOk || !rubricaBorrador) return;
+      
+      const res = await fetch("/api/rubrica/guardar-final", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rubrica: rubricaBorrador })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        await cargarRubricasGuardadas();
+        setStep(2);
+      } else {
+        alert("Error guardando rúbrica: " + data.salida);
+      }
+    }
+
+    async function cargarManifiesto() {
+      try {
+        const res = await fetch("/api/manifiesto");
+        const data = await res.json();
+        if (data.existe) {
+          renderManifiesto(data.contenido);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderManifiesto(manifestText) {
+      const tbody = document.getElementById("manifiesto-tbody");
+      tbody.innerHTML = "";
+      
+      const blocks = manifestText.split("## ").slice(1);
+      blocks.forEach((b, idx) => {
+        const lines = b.trim().split("\n");
+        const alumno = lines[0].trim();
+        const paginasLine = lines.find(l => l.includes("paginas:"));
+        const paginas = paginasLine ? paginasLine.replace("paginas:", "").trim() : "1-1";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-slate-400 font-mono text-xs">${idx + 1}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800">${alumno}</td>
+          <td class="px-4 py-3 text-slate-600 font-mono text-xs">Páginas ${paginas}</td>
+          <td class="px-4 py-3 text-right">
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-lg border border-emerald-200">Segmentado</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function cargarResultados() {
+      try {
+        const res = await fetch("/api/resultados");
+        const data = await res.json();
+        if (data.hay_resultados) {
+          renderResultados(data);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderResultados(data) {
+      const thead = document.getElementById("notas-thead");
+      const tbody = document.getElementById("notas-tbody");
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const res = data.resumen;
+      document.getElementById("m-total").innerText = res.total_alumnos;
+      document.getElementById("m-promedio").innerText = `${res.promedio} / 100`;
+      document.getElementById("m-maxmin").innerText = `${res.max_nota} / ${res.min_nota}`;
+      document.getElementById("m-aprobados").innerText = `${res.aprobados} / ${res.reprobados}`;
+
+      const cols = data.columnas || [];
+      const questionCols = cols.filter(c => /^P\d+$/.test(c));
+
+      let headerHtml = `<tr><th class="px-6 py-3.5 text-left">Estudiante</th>`;
+      questionCols.forEach(q => {
+        headerHtml += `<th class="px-4 py-3.5 text-center">${q}</th>`;
+      });
+      headerHtml += `<th class="px-6 py-3.5 text-center">Total (/100)</th>
+                     <th class="px-6 py-3.5 text-center">Estado</th>
+                     <th class="px-6 py-3.5 text-right">Auditoría</th></tr>`;
+      thead.innerHTML = headerHtml;
+
+      data.alumnos.forEach(a => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-indigo-50/50 transition cursor-pointer";
+        tr.onclick = () => abrirModalAuditoria(a);
+
+        const totalNum = parseFloat(a.total) || 0;
+        const totalBadgeClass = totalNum >= 51 ? "bg-emerald-100 text-emerald-800 font-bold" : "bg-rose-100 text-rose-800 font-bold";
+        const estadoBadge = a.estado === "ok" 
+          ? '<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">Aprobado OK</span>'
+          : '<span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-lg">Pendiente Revisión</span>';
+
+        let rowHtml = `<td class="px-6 py-4 font-bold text-slate-900">${a.alumno}</td>`;
+        questionCols.forEach(q => {
+          rowHtml += `<td class="px-4 py-4 text-center font-mono font-medium">${a[q] || '-'}</td>`;
+        });
+        rowHtml += `
+          <td class="px-6 py-4 text-center"><span class="px-3 py-1 rounded-xl text-sm ${totalBadgeClass}">${a.total} pts</span></td>
+          <td class="px-6 py-4 text-center">${estadoBadge}</td>
+          <td class="px-6 py-4 text-right">
+            <button class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-lg border border-slate-200 flex items-center space-x-1 ml-auto">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>Ver Citas</span>
+            </button>
+          </td>
+        `;
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    async function iniciarCorreccionPipeline() {
+      const btn = document.getElementById("btn-iniciar-correccion");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Ejecutando corregir-tanda...</span>`;
+      lucide.createIcons();
+
+      setStep(3);
+      const progressCard = document.getElementById("pipeline-progress-card");
+      progressCard.classList.remove("hidden");
+
+      const rubricaName = rubricaBorrador ? `${rubricaBorrador.examen}.yaml` : "evaluacion-parcial-filosofia.yaml";
+
+      try {
+        const res = await fetch("/api/corregir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rubrica: rubricaName })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("pipeline-status-text").innerText = "¡Tanda corregida y verificada exitosamente!";
+          document.getElementById("pipeline-progress-bar").className = "bg-emerald-600 h-2.5 rounded-full transition-all duration-500";
+          await cargarResultados();
+        } else {
+          alert("Observación en el pipeline determinista (" + data.etapa + "):\n" + (data.error || data.salida || "Error"));
+        }
+      } catch (e) {
+        alert("Error ejecutando corregir-tanda: " + e);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Ejecutar corregir-tanda</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    async function validarTodasLasNotas() {
+      const res = await fetch("/api/notas/validar", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        alert("✅ Todas las notas han sido validadas por el docente y marcadas como OK.");
+        cargarResultados();
+      }
+    }
+
+    function abrirModalAuditoria(alumnoData) {
+      document.getElementById("modal-alumno-nombre").innerText = `Auditoría Detallada: ${alumnoData.alumno}`;
+      const body = document.getElementById("modal-contenido-body");
+      
+      const detalle = alumnoData.detalle || "Sin detalle disponible";
+      body.innerHTML = `
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-indigo-900 uppercase">Nota Final Asignada</p>
+            <p class="text-2xl font-black text-indigo-700">${alumnoData.total} / 100 puntos</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-medium text-indigo-800">Estado: <span class="font-bold">${alumnoData.estado}</span></p>
+          </div>
+        </div>
+        <div class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono whitespace-pre-wrap leading-relaxed max-h-[50vh] overflow-y-auto">
+${detalle}
+        </div>
+      `;
+      document.getElementById("modal-auditoria").classList.remove("hidden");
+    }
+
+    function cerrarModalAuditoria() {
+      document.getElementById("modal-auditoria").classList.add("hidden");
+    }
+
+    function setupDragAndDrop() {
+      const dropPdf = document.getElementById("dropzone-pdf");
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropPdf.addEventListener(eventName, (e) => { e.preventDefault(); dropPdf.classList.add('drag-over'); });
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropPdf.addEventListener(eventName, (e) => { e.preventDefault(); dropPdf.classList.remove('drag-over'); });
+      });
+      dropPdf.addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file) handlePdfFile(file);
+      });
+    }
+
+    function handlePdfFile(file) {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64Data = e.target.result.split(',')[1];
+        const res = await fetch("/api/examenes/subir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, data: base64Data, rubrica: rubricaBorrador ? rubricaBorrador.examen : "evaluacion" })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("pdf-nombre-tag").innerText = `${file.name} (${data.paginas} págs)`;
+          document.getElementById("pdf-status-tag").classList.remove("hidden");
+          alert(`✅ Examen ${file.name} cargado (${data.paginas} páginas detectadas).`);
+          cargarManifiesto();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>

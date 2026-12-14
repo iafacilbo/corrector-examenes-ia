@@ -1,0 +1,13 @@
+# El archivo ni siquiera es YAML interpretable: la línea del enunciado usa un
+# tabulador. Tiene que dar exit 2 con el número de línea, no un traceback.
+examen: rota-yaml-invalido
+puntaje_maximo: 30
+preguntas:
+  - id: P1
+    categoria: desarrollo
+	enunciado: "Explicá la diferencia entre masa y peso."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Distingue la masa como cantidad de materia del peso como fuerza gravitatoria."

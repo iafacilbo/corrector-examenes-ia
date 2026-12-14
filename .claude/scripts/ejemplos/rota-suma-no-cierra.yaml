@@ -1,0 +1,50 @@
+# Σ puntaje_maximo de las preguntas = 90, pero el examen declara 100.
+# Es la cuenta que antes se hacía a ojo.
+examen: rota-suma-no-cierra
+puntaje_maximo: 100
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Explicá qué es la fotosíntesis y dónde ocurre."
+    puntaje_maximo: 50
+    niveles:
+      - nombre: logrado
+        puntos: 50
+        descriptor: "Ubica la fotosíntesis en el cloroplasto y nombra el dióxido de carbono y la luz como insumos."
+      - nombre: casi_logrado
+        puntos: 37
+        descriptor: "Ubica la fotosíntesis en el cloroplasto y nombra un solo insumo del proceso."
+      - nombre: parcial
+        puntos: 25
+        descriptor: "Nombra la luz como insumo pero no ubica el proceso en el cloroplasto."
+      - nombre: incipiente
+        puntos: 12
+        descriptor: "Nombra la planta o el sol sin nombrar ningún insumo ni el organelo."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No nombra ni el cloroplasto ni los insumos del proceso."
+    penalizaciones: []
+    respuesta_modelo: "La fotosíntesis ocurre en el cloroplasto: con luz, agua y dióxido de carbono la planta produce glucosa y libera oxígeno."
+
+  - id: P2
+    categoria: desarrollo
+    enunciado: "¿Qué papel cumple el oxígeno en la fotosíntesis?"
+    puntaje_maximo: 40
+    niveles:
+      - nombre: logrado
+        puntos: 40
+        descriptor: "Identifica el oxígeno como producto liberado y no como insumo del proceso."
+      - nombre: casi_logrado
+        puntos: 30
+        descriptor: "Identifica el oxígeno como producto pero no dice que se libera al ambiente."
+      - nombre: parcial
+        puntos: 20
+        descriptor: "Nombra el oxígeno sin aclarar si entra o sale del proceso."
+      - nombre: incipiente
+        puntos: 10
+        descriptor: "Nombra el aire o la respiración de la planta sin nombrar el oxígeno."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Presenta el oxígeno como insumo que la planta consume."
+    penalizaciones: []
+    respuesta_modelo: "El oxígeno es un producto: se libera al ambiente cuando la planta rompe la molécula de agua."

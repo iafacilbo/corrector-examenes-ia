@@ -1,0 +1,52 @@
+# P1 es verdadero/falso y trae 5 niveles: una cerrada admite exactamente 3, no hay
+# un cuarto estado entre marcar bien, marcar mal y no marcar.
+# P2 tiene los 5 niveles pero la escala está mal armada: dos niveles en 0 pts —que
+# en una abierta no discriminan— y los puntajes fuera de orden. Las dos son avisos.
+examen: rota-escala
+puntaje_maximo: 50
+preguntas:
+  - id: P1
+    categoria: verdadero_falso
+    enunciado: "El agua hierve a 100 °C al nivel del mar. ¿Verdadero o falso?"
+    puntaje_maximo: 20
+    niveles:
+      - nombre: correcto
+        puntos: 20
+        descriptor: "Marca verdadero."
+      - nombre: casi_correcto
+        puntos: 15
+        descriptor: "Marca verdadero y agrega una aclaración equivocada."
+      - nombre: parcial
+        puntos: 10
+        descriptor: "Marca verdadero y falso a la vez."
+      - nombre: incorrecto
+        puntos: 0
+        descriptor: "Marca falso."
+      - nombre: en_blanco
+        puntos: 0
+        descriptor: "No marca ninguna opción."
+    penalizaciones: []
+    respuesta_modelo: "Verdadero"
+
+  - id: P2
+    categoria: desarrollo
+    enunciado: "Explicá por qué el agua hierve a menor temperatura en la montaña."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Relaciona la menor presión atmosférica de la altura con el descenso del punto de ebullición."
+      - nombre: parcial
+        puntos: 10
+        descriptor: "Nombra la altura como causa sin mencionar la presión atmosférica."
+      - nombre: casi_logrado
+        puntos: 20
+        descriptor: "Nombra la menor presión en la altura sin vincularla con la ebullición."
+      - nombre: incipiente
+        puntos: 0
+        descriptor: "Dice que en la montaña el agua hierve distinto, sin dar ninguna causa."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Afirma que el agua hierve a mayor temperatura en la altura."
+    penalizaciones: []
+    respuesta_modelo: "En la altura la presión atmosférica es menor, así que el agua alcanza la presión de vapor necesaria para hervir a una temperatura más baja."

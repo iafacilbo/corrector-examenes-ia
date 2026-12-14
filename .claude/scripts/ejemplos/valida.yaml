@@ -1,0 +1,70 @@
+# Rúbrica de referencia: pasa el validador sin errores ni advertencias.
+# Sirve de plantilla de la forma correcta y de fixture de las pruebas.
+# Las abiertas llevan 5 niveles; la cerrada, 3.
+examen: parcial-1-biologia
+puntaje_maximo: 100
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Explicá el rol de la mitocondria en la respiración celular."
+    puntaje_maximo: 40
+    niveles:
+      - nombre: logrado
+        puntos: 40
+        descriptor: "Nombra la mitocondria como sitio de la fosforilación oxidativa y relaciona el proceso con la producción de ATP."
+      - nombre: casi_logrado
+        puntos: 30
+        descriptor: "Ubica la producción de ATP en la mitocondria pero no nombra la fosforilación oxidativa."
+      - nombre: parcial
+        puntos: 20
+        descriptor: "Menciona producción de ATP sin ubicar el proceso en la mitocondria, o al revés."
+      - nombre: incipiente
+        puntos: 10
+        descriptor: "Nombra la mitocondria o el ATP como palabra suelta, sin describir ningún proceso."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No menciona ni ATP ni fosforilación oxidativa en toda la respuesta."
+    penalizaciones:
+      - "Afirma que la mitocondria realiza fotosíntesis: -5"
+    respuesta_modelo: "La mitocondria es el organelo donde ocurre la fosforilación oxidativa. Allí la cadena de transporte de electrones genera el gradiente de protones que la ATP sintasa usa para producir ATP."
+
+  - id: P2
+    categoria: razonamiento_critico
+    enunciado: "Una célula muscular tiene muchas más mitocondrias que una célula de la piel. ¿Por qué?"
+    puntaje_maximo: 40
+    niveles:
+      - nombre: logrado
+        puntos: 40
+        descriptor: "Vincula la cantidad de mitocondrias con la demanda de ATP de la contracción muscular."
+      - nombre: casi_logrado
+        puntos: 30
+        descriptor: "Vincula la cantidad de mitocondrias con la contracción muscular pero no nombra el ATP."
+      - nombre: parcial
+        puntos: 20
+        descriptor: "Dice que el músculo gasta más energía sin nombrar el ATP ni la contracción."
+      - nombre: incipiente
+        puntos: 10
+        descriptor: "Dice que el músculo y la piel cumplen funciones distintas, sin hablar de energía."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Atribuye la diferencia al tamaño de la célula o no da ninguna razón."
+    penalizaciones:
+      - "Sostiene que la mitocondria fabrica el músculo: -10"
+    respuesta_modelo: "Porque la contracción muscular consume mucho ATP y las mitocondrias son las que lo producen; a mayor demanda de ATP, mayor cantidad de mitocondrias."
+
+  - id: P3
+    categoria: seleccion_multiple
+    enunciado: "¿En qué organelo ocurre la fosforilación oxidativa? a) núcleo b) mitocondria c) ribosoma"
+    puntaje_maximo: 20
+    niveles:
+      - nombre: correcto
+        puntos: 20
+        descriptor: "Marca la opción b."
+      - nombre: incorrecto
+        puntos: 0
+        descriptor: "Marca la opción a o la c."
+      - nombre: en_blanco
+        puntos: 0
+        descriptor: "No marca ninguna opción."
+    penalizaciones: []
+    respuesta_modelo: "b) mitocondria"

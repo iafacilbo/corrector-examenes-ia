@@ -1,0 +1,51 @@
+# P1 nivel logrado: la frase vaga ES el descriptor → error.
+# P1 nivel parcial: descriptor demasiado corto para una pregunta de desarrollo → error.
+# P2 nivel logrado: dice "correctamente" pero además declara conducta observable → aviso, pasa.
+examen: rota-descriptores-vagos
+puntaje_maximo: 60
+preguntas:
+  - id: P1
+    categoria: desarrollo
+    enunciado: "Explicá el ciclo del agua."
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Demuestra comprensión del tema."
+      - nombre: casi_logrado
+        puntos: 22
+        descriptor: "Nombra tres de las cuatro etapas del ciclo y las pone en orden."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Nombra la lluvia."
+      - nombre: incipiente
+        puntos: 7
+        descriptor: "Nombra el agua o las nubes sin describir ninguna etapa del ciclo."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "No nombra ninguna etapa del ciclo del agua."
+    penalizaciones: []
+    respuesta_modelo: "El agua se evapora, se condensa en nubes, precipita como lluvia y vuelve a los ríos y océanos."
+
+  - id: P2
+    categoria: razonamiento_critico
+    enunciado: "Si sube la temperatura del océano, ¿qué pasa con la evaporación?"
+    puntaje_maximo: 30
+    niveles:
+      - nombre: logrado
+        puntos: 30
+        descriptor: "Relaciona correctamente el aumento de temperatura con un aumento de la evaporación del océano."
+      - nombre: casi_logrado
+        puntos: 22
+        descriptor: "Dice que la evaporación aumenta por la temperatura sin explicar por qué ocurre."
+      - nombre: parcial
+        puntos: 15
+        descriptor: "Dice que la evaporación aumenta sin vincularlo con la temperatura."
+      - nombre: incipiente
+        puntos: 7
+        descriptor: "Nombra la evaporación o la temperatura sin decir en qué sentido cambian."
+      - nombre: no_logrado
+        puntos: 0
+        descriptor: "Afirma que la evaporación baja o no responde la relación."
+    penalizaciones: []
+    respuesta_modelo: "Al subir la temperatura del océano aumenta la evaporación, porque más moléculas de agua alcanzan la energía necesaria para pasar a estado gaseoso."
