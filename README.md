@@ -1,98 +1,102 @@
-# Corrector de exámenes con IA y validación obligatoria
+🇺🇸 English | 🇪🇸 [Español](README.es.md)
 
-> *EN: A Claude Code skill that grades scanned handwritten exams against a YAML rubric — every score must carry a verbatim quote, an explicit rubric criterion and a recomputed total, or it goes to the teacher as a doubtful case.*
+# AI Exam Grader with Mandatory Validation
 
-**La IA califica solo cuando puede demostrarlo: cada puntaje lleva la cita textual de la respuesta del alumno, el criterio exacto de la rúbrica y una suma recalculada. Lo que no se puede justificar se deriva al docente.**
+> A Claude Code skill that grades scanned handwritten exams against a YAML rubric — every score must carry a verbatim quote, an explicit rubric criterion and a recomputed total, or it goes to the teacher as a doubtful case.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=anthropic&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![YAML](https://img.shields.io/badge/YAML-CB171E?style=flat-square&logo=yaml&logoColor=white) ![Hooks de seguridad](https://img.shields.io/badge/Hooks%20de%20seguridad-4B5563?style=flat-square) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![361 pruebas](https://img.shields.io/badge/361%20pruebas-2EA44F?style=flat-square) ![Licencia MIT](https://img.shields.io/badge/Licencia%20MIT-yellow?style=flat-square)
+**The AI grades only when it can prove it: every score carries the verbatim quote from the student's answer, the exact rubric criterion and a recomputed sum. Anything that cannot be justified is handed back to the teacher.**
+
+![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=anthropic&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![YAML](https://img.shields.io/badge/YAML-CB171E?style=flat-square&logo=yaml&logoColor=white) ![Safety hooks](https://img.shields.io/badge/Safety%20hooks-4B5563?style=flat-square) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![361 tests](https://img.shields.io/badge/361%20tests-2EA44F?style=flat-square) ![MIT License](https://img.shields.io/badge/MIT%20License-yellow?style=flat-square)
 
 ---
 
-## Problema
+## Problem
 
-Corregir exámenes escritos a mano consume horas de trabajo docente y es difícil de mantener consistente entre el primer y el último examen de la pila. Los asistentes de IA genéricos "ponen notas" sin justificación verificable, alucinan contenido cuando la letra es ilegible y se dejan influir por el nombre o por respuestas anteriores.
+Grading handwritten exams consumes hours of teaching time and is hard to keep consistent between the first and the last exam in the pile. Generic AI assistants "assign grades" without verifiable justification, hallucinate content when handwriting is illegible and let themselves be swayed by the student's name or by previous answers.
 
-## Solución
+## Solution
 
-Una **skill de Claude Code** con un pipeline obligatorio y verificadores deterministas en Python:
+A **Claude Code skill** with a mandatory pipeline and deterministic Python verifiers:
 
 ```
-transcribir → segmentar → calificar → verificar → registrar
+transcribe → segment → grade → verify → record
 ```
 
-Una calificación es válida **solo si cumple las tres condiciones**:
+A grade is valid **only if it meets all three conditions**:
 
-1. **Cita textual** de la respuesta del alumno que justifica el puntaje.
-2. **Criterio explícito** de la rúbrica (p. ej. `P3 · criterio 2 · nivel Logrado = 3 pts`).
-3. **Suma recalculada**: `total = Σ parciales` y `total ≤ puntaje máximo`.
+1. **Verbatim quote** from the student's answer that justifies the score.
+2. **Explicit rubric criterion** (e.g. `P3 · criterion 2 · level Achieved = 3 pts`).
+3. **Recomputed sum**: `total = Σ partials` and `total ≤ maximum score`.
 
-Si falta cualquiera, la pregunta queda como **caso dudoso** y no se registra. La nota final siempre la valida un humano.
+If any is missing, the question is left as a **doubtful case** and is not recorded. The final grade is always validated by a human.
 
-### Componentes
+### Components
 
-| Componente | Descripción |
+| Component | Description |
 |---|---|
-| `.claude/skills/generar-rubrica` | Convierte el examen modelo del docente en una rúbrica YAML de niveles observables, con calibración sobre respuestas piloto |
-| `.claude/skills/corregir-tanda` | Corrige una tanda completa de exámenes escaneados siguiendo el pipeline |
-| `.claude/scripts/` | Validador de rúbricas, verificador de transcripciones y calificaciones, registro de notas, cierre de tanda |
-| `.claude/hooks/` | Hooks que **impiden modificar los escaneos originales**, **bloquean la salida de datos de alumnos** a la web y validan cada archivo recién escrito |
-| `rubricas/` | Rúbricas de ejemplo (filosofía, historia, ciencias) en YAML + espejo legible en Markdown |
-| `web/index.html` | Prototipo de interfaz web (rúbrica → carga de PDFs → auditoría de calificaciones) |
-| `resultados/` | Salida de ejemplo: `notas.csv` + informe por alumno con cita, criterio y explicación |
+| `.claude/skills/generar-rubrica` | Turns the teacher's model exam into a YAML rubric of observable levels, calibrated on pilot answers |
+| `.claude/skills/corregir-tanda` | Grades a full batch of scanned exams following the pipeline |
+| `.claude/scripts/` | Rubric validator, transcription and grade verifiers, grade recorder, batch close-out |
+| `.claude/hooks/` | Hooks that **prevent modifying the original scans**, **block student data from leaving** to the web and validate every newly written file |
+| `rubricas/` | Sample rubrics (philosophy, history, science) in YAML + a readable Markdown mirror |
+| `web/index.html` | Web interface prototype (rubric → PDF upload → grade audit) |
+| `resultados/` | Sample output: `notas.csv` + per-student report with quote, criterion and explanation |
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["Escaneos PDF<br/>examenes/ (solo lectura)"] --> T["Transcribir<br/>(visión del modelo)"]
-    R["Rúbrica YAML aprobada<br/>rubricas/"] --> C
+    A["PDF scans<br/>examenes/ (read-only)"] --> T["Transcribe<br/>(model vision)"]
+    R["Approved YAML rubric<br/>rubricas/"] --> C
     T --> VT{"verificar-transcripcion.py"}
-    VT -->|"ilegible / no detectada"| D["Casos dudosos<br/>→ docente"]
-    VT --> S["Segmentar por pregunta"] --> C["Calificar<br/>cita + criterio + puntaje"]
+    VT -->|"illegible / not detected"| D["Doubtful cases<br/>→ teacher"]
+    VT --> S["Segment by question"] --> C["Grade<br/>quote + criterion + score"]
     C --> VC{"verificar-calificacion.py"}
-    VC -->|"falla alguna de las 3 reglas"| D
+    VC -->|"any of the 3 rules fails"| D
     VC --> REG["registrar-notas.py<br/>notas.csv + informes/"]
-    REG --> H["Revisión y validación<br/>del docente"]
-    HK["Hooks: proteger-examenes ·<br/>proteger-datos-alumnos"] -.vigilan.-> T
-    HK -.vigilan.-> C
+    REG --> H["Teacher review<br/>and validation"]
+    HK["Hooks: proteger-examenes ·<br/>proteger-datos-alumnos"] -.guard.-> T
+    HK -.guard.-> C
 ```
 
-## Capturas
+## Screenshots
 
-Prototipo de interfaz web (`web/index.html`):
+Web interface prototype (`web/index.html`):
 
-![Interfaz web del corrector](docs/capturas/web-app.png)
+![Grader web interface](docs/capturas/web-app.png)
 
-## Resultados
+## Results
 
-- **361 pruebas automatizadas** en 7 suites (validador, preparador, calibrador, transcripción, corrector, registro, preparación), todas aprobadas.
-- Cada error típico de un corrector con IA tiene un caso de prueba que el verificador debe atrapar: cita inventada, cita de otra pregunta, puntaje fuera de nivel, penalización inventada, total que no suma, alumno renombrado, respuesta en blanco con puntos, entre otros (`.claude/scripts/ejemplos/`).
-- Presentado como herramienta en los talleres de posgrado de la UCB.
+- **361 automated tests** across 7 suites (validator, preparer, calibrator, transcription, grader, recorder, preparation), all passing.
+- Every typical error of an AI grader has a test case that the verifier must catch: invented quote, quote from a different question, score outside the level, invented penalty, total that does not add up, renamed student, blank answer with points, among others (`.claude/scripts/ejemplos/`).
+- Presented as a tool in UCB postgraduate workshops.
 
-## Mi rol
+## My role
 
-Concepción, diseño de las reglas de validez, desarrollo de la skill, verificadores en Python, hooks de protección y prototipo web.
+Concept, design of the validity rules, skill development, Python verifiers, protection hooks and web prototype.
 
-## Cómo ejecutarlo
+## How to run it
 
-Requisitos: [Claude Code](https://docs.anthropic.com/claude-code) y Python 3.10+ con `pyyaml`.
+Requirements: [Claude Code](https://docs.anthropic.com/claude-code) and Python 3.10+ with `pyyaml`.
 
 ```bash
 pip install pyyaml
-# correr las pruebas de los verificadores
+# run the verifier tests
 for f in .claude/scripts/probar-*.py; do python3 "$f"; done
 ```
 
-Uso en Claude Code, desde la raíz del repositorio:
+Usage in Claude Code, from the repository root:
 
-1. `/generar-rubrica` — a partir del examen con respuestas ideales.
-2. Copiar los escaneos a `examenes/`.
-3. `/corregir-tanda` — produce `resultados/notas.csv`, informes y la lista de casos dudosos.
+1. `/generar-rubrica` — from the exam with ideal answers.
+2. Copy the scans into `examenes/`.
+3. `/corregir-tanda` — produces `resultados/notas.csv`, reports and the list of doubtful cases.
 
-> **Datos:** los exámenes y resultados de ejemplo son ficticios (respuestas redactadas para pruebas, con nombres de deportistas famosos como alias). No se incluyen exámenes reales de estudiantes.
+> **Data:** the sample exams and results are fictitious (answers written for testing, using names of famous athletes as aliases). No real student exams are included.
 
-## Autor
+> **Note:** the skills, prompts and rubrics are written in Spanish, because they were built for Spanish-speaking teachers.
 
-**Ivan Fabricio Pedraza Araujo** — IA aplicada a educación y automatización · [IA FACIL BOLIVIA](https://github.com/iafacilbo) · Docente de posgrado UCB.
+## Author
 
-Licencia: [MIT](LICENSE).
+**Ivan Fabricio Pedraza Araujo** — Applied AI for education and automation · [IA FACIL BOLIVIA](https://github.com/iafacilbo) · UCB postgraduate lecturer.
+
+License: [MIT](LICENSE).
